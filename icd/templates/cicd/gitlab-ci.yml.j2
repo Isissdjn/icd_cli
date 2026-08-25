@@ -1,0 +1,71 @@
+stages:
+  - test
+  - build
+
+variables:
+  DJANGO_SETTINGS_MODULE: config.settings.dev
+  SECRET_KEY: "ci-test-secret-key-not-for-production"
+  PIP_CACHE_DIR: "$CI_PROJECT_DIR/.cache/pip"
+{% if database == "postgres" %}
+  POSTGRES_DB: test_db
+  POSTGRES_USER: postgres
+  POSTGRES_PASSWORD: postgres
+  DB_NAME: test_db
+  DB_USER: postgres
+  DB_PASSWORD: postgres
+  DB_HOST: postgres
+  DB_PORT: "5432"
+{% elif database in ("mysql", "mariadb") %}
+  MYSQL_DATABASE: test_db
+  MYSQL_USER: ci_user
+  MYSQL_PASSWORD: ci_password
+  MYSQL_ROOT_PASSWORD: rootpassword
+  DB_NAME: test_db
+  DB_USER: ci_user
+  DB_PASSWORD: ci_password
+  DB_HOST: mysql
+  DB_PORT: "3306"
+{% endif %}
+
+cache:
+  paths:
+    - .cache/pip/
+
+test:
+  stage: test
+  image: python:3.11-slim
+{% if database == "postgres" %}
+  services:
+    - postgres:15-alpine
+{% elif database in ("mysql", "mariadb") %}
+  services:
+{% if database == "mysql" %}
+    - mysql:8.0
+{% else %}
+    - mariadb:11
+{% endif %}
+{% endif %}
+  before_script:
+{% if database == "postgres" %}
+    - apt-get update -q && apt-get install -yq libpq-dev
+{% elif database in ("mysql", "mariadb") %}
+    - apt-get update -q && apt-get install -yq default-libmysqlclient-dev pkg-config build-essential
+{% endif %}
+    - pip install -r requirements.txt
+  script:
+    - python manage.py migrate
+    - python manage.py test
+  coverage: '/TOTAL.*\s+(\d+%)$/'
+
+build:
+  stage: build
+  image: docker:24
+  services:
+    - docker:24-dind
+  only:
+    - main
+  before_script:
+    - docker login -u "$CI_REGISTRY_USER" -p "$CI_REGISTRY_PASSWORD" $CI_REGISTRY
+  script:
+    - docker build -t $CI_REGISTRY_IMAGE:latest .
+    - docker push $CI_REGISTRY_IMAGE:latest

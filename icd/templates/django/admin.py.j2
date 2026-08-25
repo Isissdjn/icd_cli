@@ -1,0 +1,18 @@
+from django.contrib import admin
+{% if models %}
+from .models import {{ models | map(attribute="name") | join(", ") }}
+
+
+{% for model in models %}
+@admin.register({{ model.name }})
+class {{ model.name }}Admin(admin.ModelAdmin):
+{% if model.fields %}
+    list_display = [{% for field in model.fields[:4] %}"{{ field.name }}"{% if not loop.last %}, {% endif %}{% endfor %}]
+    search_fields = [{% if model.str_field %}"{{ model.str_field }}"{% else %}"id"{% endif %}]
+{% else %}
+    pass
+{% endif %}
+
+
+{% endfor %}
+{% endif %}

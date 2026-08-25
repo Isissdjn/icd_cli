@@ -1,0 +1,43 @@
+from django.contrib import admin
+{% if framework == "ninja" %}
+from django.urls import path{% if monitoring %}, include{% endif %}
+
+from ninja import NinjaAPI
+{% if has_models %}
+from {{ app_name }}.api import router as {{ app_name }}_router
+{% endif %}
+
+api = NinjaAPI(title="{{ project_name }} API", version="1.0")
+{% if has_models %}
+api.add_router("/{{ app_name }}/", {{ app_name }}_router)
+{% endif %}
+{% elif framework == "drf" %}
+from django.urls import path, include
+{% if auth == "jwt" %}
+from rest_framework_simplejwt.views import TokenObtainPairView, TokenRefreshView
+{% endif %}
+{% else %}
+from django.urls import path, include
+{% endif %}
+
+urlpatterns = [
+    path("admin/", admin.site.urls),
+{% if monitoring %}
+    path("", include("django_prometheus.urls")),
+{% endif %}
+{% if framework == "ninja" %}
+    path("api/", api.urls),
+{% elif framework == "drf" %}
+{% if has_models %}
+    path("api/", include("{{ app_name }}.urls")),
+{% endif %}
+{% if auth == "jwt" %}
+    path("api/token/", TokenObtainPairView.as_view(), name="token_obtain_pair"),
+    path("api/token/refresh/", TokenRefreshView.as_view(), name="token_refresh"),
+{% endif %}
+{% else %}
+{% if has_models %}
+    path("", include("{{ app_name }}.urls")),
+{% endif %}
+{% endif %}
+]

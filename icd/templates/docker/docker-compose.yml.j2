@@ -1,0 +1,76 @@
+services:
+  web:
+    build: .
+    ports:
+      - "8000:8000"
+    env_file:
+      - .env
+{% if database != "sqlite" %}
+    depends_on:
+      - db
+{% endif %}
+    volumes:
+      - static_volume:/app/staticfiles
+    restart: unless-stopped
+{% if database == "postgres" %}
+
+  db:
+    image: postgres:15-alpine
+    restart: unless-stopped
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    env_file:
+      - .env
+{% elif database in ("mysql", "mariadb") %}
+
+  db:
+{% if database == "mysql" %}
+    image: mysql:8.0
+{% else %}
+    image: mariadb:11
+{% endif %}
+    restart: unless-stopped
+    volumes:
+      - db_data:/var/lib/mysql
+    env_file:
+      - .env
+{% endif %}
+{% if monitoring %}
+
+  prometheus:
+    image: prom/prometheus:latest
+    restart: unless-stopped
+    volumes:
+      - ./monitoring/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+      - prometheus_data:/prometheus
+    ports:
+      - "9090:9090"
+    depends_on:
+      - web
+
+  grafana:
+    image: grafana/grafana:latest
+    restart: unless-stopped
+    ports:
+      - "3000:3000"
+    environment:
+      - GF_SECURITY_ADMIN_USER=admin
+      - GF_SECURITY_ADMIN_PASSWORD=admin
+    volumes:
+      - grafana_data:/var/lib/grafana
+      - ./monitoring/grafana/provisioning:/etc/grafana/provisioning:ro
+    depends_on:
+      - prometheus
+{% endif %}
+
+volumes:
+  static_volume:
+{% if database == "postgres" %}
+  postgres_data:
+{% elif database in ("mysql", "mariadb") %}
+  db_data:
+{% endif %}
+{% if monitoring %}
+  prometheus_data:
+  grafana_data:
+{% endif %}

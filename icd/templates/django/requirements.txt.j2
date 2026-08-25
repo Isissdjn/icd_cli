@@ -1,0 +1,24 @@
+Django>=4.2.0
+{% if framework == "ninja" %}
+django-ninja>=1.0.0
+{% if auth == "jwt" %}
+PyJWT>=2.8.0
+{% endif %}
+{% elif framework == "drf" %}
+djangorestframework>=3.14.0
+{% if auth == "jwt" %}
+djangorestframework-simplejwt>=5.3.0
+{% elif auth == "oauth2" %}
+django-allauth>=0.57.0
+{% endif %}
+{% endif %}
+{% if database == "postgres" %}
+psycopg2-binary>=2.9.0
+{% elif database in ("mysql", "mariadb") %}
+mysqlclient>=2.1.0
+{% endif %}
+gunicorn>=21.0.0
+python-dotenv>=1.0.0
+{% if monitoring %}
+django-prometheus>=2.3.0
+{% endif %}

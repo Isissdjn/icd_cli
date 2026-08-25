@@ -1,0 +1,42 @@
+from django.views.generic import (
+    ListView, DetailView, CreateView, UpdateView, DeleteView
+)
+from django.urls import reverse_lazy
+{% if models %}
+from .models import {{ models | map(attribute="name") | join(", ") }}
+{% endif %}
+
+
+{% for model in models %}
+class {{ model.name }}ListView(ListView):
+    model = {{ model.name }}
+    template_name = "{{ app_name }}/{{ model.name | lower }}_list.html"
+    context_object_name = "{{ model.name | lower }}s"
+
+
+class {{ model.name }}DetailView(DetailView):
+    model = {{ model.name }}
+    template_name = "{{ app_name }}/{{ model.name | lower }}_detail.html"
+
+
+class {{ model.name }}CreateView(CreateView):
+    model = {{ model.name }}
+    template_name = "{{ app_name }}/{{ model.name | lower }}_form.html"
+    fields = "__all__"
+    success_url = reverse_lazy("{{ model.name | lower }}-list")
+
+
+class {{ model.name }}UpdateView(UpdateView):
+    model = {{ model.name }}
+    template_name = "{{ app_name }}/{{ model.name | lower }}_form.html"
+    fields = "__all__"
+    success_url = reverse_lazy("{{ model.name | lower }}-list")
+
+
+class {{ model.name }}DeleteView(DeleteView):
+    model = {{ model.name }}
+    template_name = "{{ app_name }}/{{ model.name | lower }}_confirm_delete.html"
+    success_url = reverse_lazy("{{ model.name | lower }}-list")
+
+
+{% endfor %}

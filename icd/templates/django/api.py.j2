@@ -1,0 +1,57 @@
+from django.shortcuts import get_object_or_404
+from ninja import Router
+from typing import List
+from .models import {{ models | map(attribute="name") | join(", ") }}
+from .schemas import {% for model in models %}{{ model.name }}In, {{ model.name }}Out{% if not loop.last %}, {% endif %}{% endfor %}
+
+
+router = Router()
+
+
+{% for ep in endpoints %}
+{% set model = ep.model %}
+{% if ep.is_list %}
+{% if "GET" in ep.methods %}
+@router.get("{{ ep.path }}", response=List[{{ model }}Out], tags=["{{ model }}"])
+def list_{{ model | lower }}s(request):
+    return {{ model }}.objects.all()
+
+
+{% endif %}
+{% if "POST" in ep.methods %}
+@router.post("{{ ep.path }}", response={{ model }}Out, tags=["{{ model }}"])
+def create_{{ model | lower }}(request, payload: {{ model }}In):
+    return {{ model }}.objects.create(**payload.dict())
+
+
+{% endif %}
+{% else %}
+{% if "GET" in ep.methods %}
+@router.get("{{ ep.path }}", response={{ model }}Out, tags=["{{ model }}"])
+def get_{{ model | lower }}(request, id: int):
+    return get_object_or_404({{ model }}, id=id)
+
+
+{% endif %}
+{% if "PUT" in ep.methods %}
+@router.put("{{ ep.path }}", response={{ model }}Out, tags=["{{ model }}"])
+def update_{{ model | lower }}(request, id: int, payload: {{ model }}In):
+    obj = get_object_or_404({{ model }}, id=id)
+    for key, value in payload.dict().items():
+        setattr(obj, key, value)
+    obj.save()
+    return obj
+
+
+{% endif %}
+{% if "DELETE" in ep.methods %}
+@router.delete("{{ ep.path }}", tags=["{{ model }}"])
+def delete_{{ model | lower }}(request, id: int):
+    obj = get_object_or_404({{ model }}, id=id)
+    obj.delete()
+    return {"success": True}
+
+
+{% endif %}
+{% endif %}
+{% endfor %}

@@ -1,0 +1,12 @@
+from rest_framework import serializers
+from .models import {{ models | map(attribute="name") | join(", ") }}
+
+
+{% for model in models %}
+class {{ model.name }}Serializer(serializers.ModelSerializer):
+    class Meta:
+        model = {{ model.name }}
+        fields = "__all__"
+
+
+{% endfor %}

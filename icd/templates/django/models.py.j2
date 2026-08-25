@@ -1,0 +1,32 @@
+from django.db import models
+
+
+{% for model in models %}
+class {{ model.name }}(models.Model):
+{% for field in model.fields %}
+    {{ field.name }} = models.{{ field.type }}({% for k, v in field.kwargs.items() %}{{ k }}={{ v | py_repr }}{% if not loop.last %}, {% endif %}{% endfor %})
+{% endfor %}
+{% for rel in model.relations %}
+    {{ rel.name }} = models.{{ rel.type }}(
+        "{{ rel.to }}"{% if rel.type != "ManyToManyField" %},
+        on_delete=models.{{ rel.on_delete | default("CASCADE") }}{% endif %}{% for k, v in rel.kwargs.items() %},
+        {{ k }}={{ v | py_repr }}{% endfor %}
+    )
+{% endfor %}
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+{% if model.meta and model.meta.get("ordering") %}
+
+    class Meta:
+        ordering = {{ model.meta["ordering"] | tojson }}
+{% endif %}
+
+    def __str__(self):
+{% if model.str_field %}
+        return str(self.{{ model.str_field }})
+{% else %}
+        return f"{{ model.name }}-{self.pk}"
+{% endif %}
+
+
+{% endfor %}

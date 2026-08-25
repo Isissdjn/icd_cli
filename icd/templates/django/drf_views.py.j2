@@ -1,0 +1,22 @@
+from rest_framework import viewsets
+{% if auth == "none" %}
+from rest_framework.permissions import AllowAny
+{% else %}
+from rest_framework.permissions import IsAuthenticated
+{% endif %}
+from .models import {{ models | map(attribute="name") | join(", ") }}
+from .serializers import {% for model in models %}{{ model.name }}Serializer{% if not loop.last %}, {% endif %}{% endfor %}
+
+
+{% for model in models %}
+class {{ model.name }}ViewSet(viewsets.ModelViewSet):
+    queryset = {{ model.name }}.objects.all()
+    serializer_class = {{ model.name }}Serializer
+{% if auth == "none" %}
+    permission_classes = [AllowAny]
+{% else %}
+    permission_classes = [IsAuthenticated]
+{% endif %}
+
+
+{% endfor %}

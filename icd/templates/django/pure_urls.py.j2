@@ -1,0 +1,12 @@
+from django.urls import path
+from . import views
+
+urlpatterns = [
+{% for model in models %}
+    path("{{ model.name | lower }}s/", views.{{ model.name }}ListView.as_view(), name="{{ model.name | lower }}-list"),
+    path("{{ model.name | lower }}s/<int:pk>/", views.{{ model.name }}DetailView.as_view(), name="{{ model.name | lower }}-detail"),
+    path("{{ model.name | lower }}s/nouveau/", views.{{ model.name }}CreateView.as_view(), name="{{ model.name | lower }}-create"),
+    path("{{ model.name | lower }}s/<int:pk>/modifier/", views.{{ model.name }}UpdateView.as_view(), name="{{ model.name | lower }}-update"),
+    path("{{ model.name | lower }}s/<int:pk>/supprimer/", views.{{ model.name }}DeleteView.as_view(), name="{{ model.name | lower }}-delete"),
+{% endfor %}
+]
