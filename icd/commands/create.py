@@ -434,6 +434,20 @@ def create(
     auth        = _select("  Authentification", _AUTH_CHOICES)
     database    = _select("  Base de données", _DB_CHOICES)
     has_crud    = _confirm("  Endpoints CRUD ?",   default=True)
+
+    if has_crud:
+        try:
+            AIClient()
+        except ValueError:
+            console.print()
+            console.print(
+                "  [yellow]![/yellow]  Aucune clé API OpenRouter configurée — nécessaire pour générer "
+                "les modèles.\n"
+                "     Lancez [cyan]icd config[/cyan] pour la configurer, puis relancez [cyan]icd create[/cyan]."
+            )
+            console.print()
+            raise typer.Exit(1)
+
     use_docker  = _confirm("  Docker ?",           default=True)
     use_monitoring = False
     if use_docker:

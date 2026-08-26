@@ -90,7 +90,7 @@ def _cover(pdf: _IcdPDF, title: str, project_name: str) -> None:
     pdf.set_y(-18)
     pdf.set_font("Helvetica", "I", 8)
     pdf.set_text_color(*_GRAY_TEXT)
-    pdf.cell(0, 6, "Intelligent Companion for Developers", align="C")
+    pdf.cell(0, 6, "Intelligent Commands for Developers", align="C")
 
 
 # ── Sommaire ──────────────────────────────────────────────────────────────────

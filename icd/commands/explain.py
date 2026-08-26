@@ -62,6 +62,15 @@ def explain(
         console.print(f"[red]Erreur :[/red] {e}")
         raise typer.Exit(1)
 
+    try:
+        AIClient(project_path)
+    except ValueError:
+        console.print(
+            "\n[yellow]![/yellow]  Aucune clé API OpenRouter configurée.\n"
+            "     Lancez [cyan]icd config[/cyan] pour la configurer, puis relancez cette commande.\n"
+        )
+        raise typer.Exit(1)
+
     project_info = state["project"]
     project_name = project_info["name"]
     app_name     = project_info.get("app_name", project_name.lower())

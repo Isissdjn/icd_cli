@@ -1,11 +1,12 @@
 # ICD-CLI
 
-**Intelligent Companion for Developers** — un CLI Python qui génère, documente, met à jour et diagnostique des projets backend Django, avec un pipeline IA pour la conception du schéma de données.
+**Intelligent Commands for Developers** — un CLI Python qui génère, documente, met à jour et diagnostique des projets backend Django, avec un pipeline IA pour la conception du schéma de données.
 
 ## Sommaire
 
 - [Installation](#installation)
 - [Configuration](#configuration)
+- [`icd config`](#icd-config) — configurer la clé API
 - [`icd create`](#icd-create) — créer un projet
 - [`icd explain`](#icd-explain) — générer la documentation
 - [`icd update`](#icd-update) — mettre à jour un projet existant
@@ -31,7 +32,7 @@ pip install -e .
 
 ## Configuration
 
-`icd create` (avec génération de modèles par IA) et `icd explain` nécessitent une clé [OpenRouter](https://openrouter.ai/keys) (gratuite). Trois façons de la fournir, dans cet ordre de priorité :
+`icd create` (avec génération de modèles par IA) et `icd explain` nécessitent une clé [OpenRouter](https://openrouter.ai/keys) (gratuite). Trois façons de la fournir, dans cet ordre de priorité (la première trouvée gagne) :
 
 ```bash
 # 1. Variable d'environnement
@@ -39,14 +40,27 @@ export OPENROUTER_API_KEY="votre_cle"
 ```
 
 ```yaml
-# 2. ~/.icd/config.yml (configuration globale, tous vos projets)
+# 2. ~/.icd/config.yml (configuration globale, tous vos projets — écrit par `icd config`)
 openrouter_api_key: votre_cle
-llm_model: openai/gpt-oss-20b:free
+llm_model: dots-studio/dots-3-note-preview:free
 ```
 
 ```yaml
-# 3. .icd/config.yml (dans un projet précis, prioritaire sur la config globale)
+# 3. .icd/config.yml (dans un projet précis — utilisé seulement si rien n'est trouvé ci-dessus)
 openrouter_api_key: votre_cle
+```
+
+`icd create` et `icd explain` vérifient la présence d'une clé **avant** de faire quoi que ce soit d'utile (pour `icd create`, dès la question "Endpoints CRUD ?") et redirigent vers `icd config` si aucune n'est trouvée — plutôt que d'échouer après vous avoir fait répondre à toutes les questions.
+
+---
+
+## `icd config`
+
+Configure la clé API OpenRouter, une fois pour tous vos projets.
+
+```bash
+icd config           # saisie interactive (masquée), enregistrée dans ~/.icd/config.yml
+icd config --show    # affiche l'état actuel (clé tronquée, jamais en clair)
 ```
 
 ---
@@ -207,6 +221,8 @@ Signale toute vue dont la latence p95 dépasse 500 ms (même requête PromQL que
 ## Exemple de session complète
 
 ```bash
+icd config
+
 icd create --name store_api
 
 cd store_api

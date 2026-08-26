@@ -5,7 +5,7 @@ build-backend = "setuptools.build_meta"
 [project]
 name = "icd-cli"
 version = "1.0.0"
-description = "Intelligent Companion for Developers — Django/Python CLI"
+description = "Intelligent Commands for Developers — Django/Python CLI"
 readme = "README.md"
 requires-python = ">=3.10"
 license = {text = "MIT"}

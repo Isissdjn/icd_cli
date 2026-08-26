@@ -17,9 +17,17 @@ OPENROUTER_BASE_URL = "https://openrouter.ai/api/v1"
 # Vérifiées présentes sur /api/v1/models. Si OpenRouter retire une variante de
 # son catalogue, mettez à jour ces identifiants (ou passez-en un autre via
 # .icd/config.yml: llm_model).
+#
+# 2026-08-26 : "openai/gpt-oss-20b:free" et "nvidia/nemotron-3-ultra-550b-a55b:free"
+# ont disparu du catalogue gratuit (passés payants / retirés) — icd create et
+# icd explain échouaient réellement avec ces identifiants. Remplacé par
+# "dots-studio/dots-3-note-preview:free", verifié en conditions reelles (texte +
+# generation JSON stricte du schema de modeles Django — 18 modeles generes,
+# structurellement conformes). ATTENTION : OpenRouter annonce ce modele comme
+# retire le 30 septembre 2026 — a revalider avant cette date.
 MODELS = {
-    "primary": "openai/gpt-oss-20b:free",             # rapide, bon suivi d'instructions / JSON strict
-    "large": "nvidia/nemotron-3-ultra-550b-a55b:free",  # plus gros, plus lent, pour schémas complexes
+    "primary": "dots-studio/dots-3-note-preview:free",  # verifie texte + JSON strict le 2026-08-26 ; retrait annonce 2026-09-30
+    "large": "dots-studio/dots-3-note-preview:free",     # meme modele : seule variante gratuite validee a ce jour
 }
 DEFAULT_MODEL = MODELS["primary"]
 
