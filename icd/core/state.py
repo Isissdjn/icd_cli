@@ -24,7 +24,7 @@ class StateManager:
         self.icd_dir.mkdir(parents=True, exist_ok=True)
         style_map = {"ninja": "api-first", "drf": "api-first", "pure": "template"}
         state = {
-            "icd_version": "1.0.0",
+            "icd_version": "1.0.1",
             "project": {
                 "name": project_name,
                 "app_name": app_name,
